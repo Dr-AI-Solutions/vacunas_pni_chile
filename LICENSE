@@ -1,8 +1,18 @@
-Copyright (c) 2026 Pablo Sepúlveda Guerrero 
-Copyright (c) 2026 Pablo Sepúlveda Guerrero (comercialmente conocido como "Dr. AI Solutions")
+Copyright (c) 2026 Pablo Guerrero Sepúlveda (Australis HealthTech).
+Todos los derechos reservados, salvo los permisos expresamente concedidos a continuación.
 
-Todos los derechos reservados. El uso de la marca o seudónimo "Dr. AI Solutions" en este repositorio es una representación artística y comercial de la propiedad intelectual de Pablo Sepúlveda Guerrero.
+La denominación "Australis HealthTech" utilizada en este repositorio corresponde a una identidad comercial y de proyecto asociada a la propiedad intelectual de Pablo Guerrero Sepúlveda.
 
-Queda prohibido el uso comercial, reproducción, distribución o modificación de este código fuente para su integración en sistemas de terceros (incluyendo pero no limitado a Registros Clínicos Electrónicos comerciales) sin autorización expresa del autor.
+1. PERMISO DE USO GRATUITO (NO COMERCIAL)
+Se concede permiso gratuito, no exclusivo e intransferible para ejecutar, consultar y utilizar este software con fines estrictamente personales, académicos, docentes y de apoyo clínico individual por parte de profesionales de la salud y estudiantes del área médica.
 
-Se concede permiso para el uso personal, académico y clínico gratuito por parte de profesionales de la salud y estudiantes del área. El autor no se hace responsable por decisiones clínicas tomadas en base a esta herramienta; el juicio médico debe prevalecer siempre.
+2. RESTRICCIONES (USO COMERCIAL Y SISTEMAS DE TERCEROS)
+Sin la autorización previa y por escrito del titular de los derechos, queda estrictamente prohibido:
+a) Utilizar el software o su código fuente con fines comerciales, directos o indirectos.
+b) Copiar, reproducir, redistribuir, sublicenciar, publicar o crear obras derivadas del código fuente.
+c) Integrar, embeber o adaptar total o parcialmente este código, su base de datos o su lógica clínica en sistemas, plataformas o software de terceros, incluyendo, entre otros, Registros Clínicos Electrónicos (RCE/EHR) institucionales o comerciales.
+
+3. DESCARGO DE RESPONSABILIDAD CLÍNICA Y GARANTÍAS
+ESTE SOFTWARE SE PROPORCIONA "TAL CUAL" ("AS IS"), SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O IMPLÍCITA, INCLUYENDO PERO NO LIMITADO A GARANTÍAS DE EXACTITUD, INTEGRIDAD O ACTUALIZACIÓN NORMATIVA PERMANENTE.
+
+Esta herramienta tiene fines exclusivamente informativos y de apoyo educativo/clínico; no reemplaza el criterio profesional, la anamnesis ni las normativas oficiales vigentes del Ministerio de Salud. El autor no asume responsabilidad alguna por errores, omisiones ni por las decisiones diagnósticas, terapéuticas o de inmunización tomadas a partir del uso de este software. El juicio clínico del profesional tratante debe prevalecer siempre.
