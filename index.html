@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StatVax CL v1.0 - Auditoría y Prevención PNI Chile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 p-2 md:p-4 font-sans text-slate-800 flex flex-col min-h-screen">
+    <div class="max-w-3xl mx-auto w-full bg-white rounded-2xl shadow-2xl overflow-hidden border-t-8 border-slate-900 flex-grow">
+
+        <!-- Header -->
+        <header class="bg-slate-900 p-5 text-white">
+            <div class="flex justify-between items-start gap-3">
+                <div>
+                    <h1 class="text-2xl font-black text-indigo-400 tracking-tighter italic">StatVax <span class="text-white font-light">CL</span></h1>
+                    <p id="display-edad" class="text-slate-400 text-[10px] font-mono mt-1 uppercase tracking-widest italic">Soporte de Decisión Clínica Proactiva &bull; MINSAL Chile</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="text-[9px] bg-emerald-700 px-2.5 py-1 rounded-full border border-emerald-500 font-bold text-white uppercase tracking-tighter">v1.0 Estable</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6 space-y-4">
+            <!-- Formulario Paciente -->
+            <section class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="dob" class="block text-[10px] font-black text-slate-500 uppercase mb-1">Fecha de Nacimiento</label>
+                        <input type="date" id="dob" onchange="auditar()" class="w-full p-2 border-2 border-indigo-100 rounded-lg text-sm font-bold outline-none focus:border-indigo-500 bg-white">
+                    </div>
+                    <div>
+                        <label for="genero" class="block text-[10px] font-black text-slate-500 uppercase mb-1">Sexo / Género</label>
+                        <select id="genero" onchange="auditar()" class="w-full p-2 border-2 border-indigo-100 rounded-lg text-sm bg-white outline-none focus:border-indigo-500">
+                            <option value="todos">Seleccionar...</option>
+                            <option value="femenino">Femenino</option>
+                            <option value="masculino">Masculino</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="border-t pt-3">
+                    <p class="text-[9px] font-black text-slate-400 uppercase mb-2 italic">Condiciones y Riesgos (Acumulativos):</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="cronico" onchange="auditar()"> <span>Enf. Crónica (Asma, DM, Renal, Cardiopatía)</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-red-600" value="inmuno" onchange="auditar()"> <span>Inmunosupresión / Cáncer / VIH</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="prematuro" onchange="auditar()"> <span>Prematuro extremo (&lt;1.5kg / &lt;32 sem)</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="congenita" onchange="auditar()"> <span>Cardiopatía congénita / DBP (&lt;24m)</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-red-600" value="embarazo" onchange="auditar()"> <span>Gestante</span></label>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="salud" onchange="auditar()"> <span>Personal de Salud</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="educacion" onchange="auditar()"> <span>Trabajador Educación / Avícola-Porcino</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer text-indigo-700"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="capullo_inmuno" onchange="auditar()"> <span>Contacto de: Inmunosuprimido / Cáncer</span></label>
+                            <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer text-indigo-700"><input type="checkbox" class="risk-check w-4 h-4 accent-indigo-600" value="capullo_prema" onchange="auditar()"> <span>Contacto de: Prematuro &lt; 6m</span></label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4 mt-4 pt-3 border-t">
+                        <label class="flex items-center space-x-1.5 text-[9px] font-black text-orange-600 cursor-pointer"><input type="checkbox" id="esViajero" onchange="auditar()" class="w-4 h-4 accent-orange-500"> <span>VIAJE / ZONA ENDÉMICA (FIEBRE AMARILLA)</span></label>
+                        <label class="flex items-center space-x-1.5 text-[9px] font-black text-blue-600 cursor-pointer"><input type="checkbox" id="esRapaNui" onchange="auditar()" class="w-4 h-4 accent-blue-600"> <span>RESIDENCIA RAPA NUI</span></label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerta Fecha Inválida -->
+            <div id="box-error-fecha" class="hidden bg-red-50 border-l-4 border-red-600 text-red-900 p-3 rounded-r-lg text-xs font-bold">
+                ⚠️ La fecha de nacimiento ingresada es posterior a la fecha actual. Verifique el dato.
+            </div>
+
+            <!-- Resultados -->
+            <div id="resultados" class="hidden space-y-4">
+
+                <!-- Banner Rojo: Contraindicaciones Absolutas -->
+                <div id="box-contraindicaciones" class="hidden bg-red-700 text-white p-4 rounded-xl shadow-lg border-2 border-red-900">
+                    <h3 class="font-black text-xs uppercase mb-2 flex items-center">
+                        <span class="mr-2 text-lg">⛔</span> CONTRAINDICACIONES ABSOLUTAS
+                    </h3>
+                    <div id="list-contraindicaciones" class="text-[11px] space-y-2 font-medium"></div>
+                </div>
+
+                <!-- Banner Precauciones Clínicas (ej. Excretas Rotavirus en capullo inmuno) -->
+                <div id="box-precauciones" class="hidden bg-yellow-50 border-l-4 border-yellow-500 text-yellow-900 p-3 rounded-r-lg text-[11px] space-y-1 shadow-sm">
+                    <h3 class="font-black text-[10px] uppercase text-yellow-800 mb-1">🛡️ Precauciones Clínicas</h3>
+                    <div id="list-precauciones" class="space-y-1 font-medium"></div>
+                </div>
+
+                <!-- Banner Naranja: Regla de los 28 días -->
+                <div id="box-alerta-vivo" class="hidden bg-orange-100 border-l-4 border-orange-500 text-orange-900 p-3 rounded-r-lg text-[10px] font-bold shadow-sm">
+                    <span class="mr-1 text-base">⚠️</span> <strong>REGLA DE 28 DÍAS:</strong> Se proyectan vacunas de <u>VIRUS VIVO</u> en los próximos 30 días. Si el paciente recibió otra vacuna viva reciente, separar por al menos 4 semanas (28 días). Si se indican hoy, deben administrarse de forma simultánea.
+                </div>
+
+                <!-- Campañas y Grupos Especiales -->
+                <div id="box-campanas" class="bg-indigo-900 text-white p-4 rounded-xl shadow-lg border-b-4 border-indigo-700">
+                    <h3 class="text-xs font-black uppercase mb-3 flex items-center border-b border-indigo-400 pb-1 italic">📢 Reporte de Campañas y Grupos Especiales</h3>
+                    <div id="list-campana" class="text-[11px] space-y-2 opacity-95"></div>
+                </div>
+
+                <!-- Grid Opcionales y VPH (cierre </div> corregido) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="box-complementarias" class="bg-purple-50 border-l-4 border-purple-500 p-3.5 rounded-r-lg shadow-sm">
+                        <h3 class="text-purple-800 font-black text-xs uppercase mb-1.5">💡 Opcionales (Privadas / Extra-PNI)</h3>
+                        <div id="list-complementarias" class="text-[10px] text-purple-900 font-medium space-y-1.5"></div>
+                    </div>
+
+                    <div id="box-vph-sugerencia" class="bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r-lg shadow-sm">
+                        <h3 class="text-blue-800 font-black text-xs uppercase mb-1.5">💉 Sugerencia VPH (Virus Papiloma Humano)</h3>
+                        <p id="vph-mensaje" class="text-[11px] text-blue-900 italic font-medium leading-snug"></p>
+                    </div>
+                </div>
+
+                <!-- 2. Horizonte Próximo: Calendario Próximo PNI (0 a 180 días) -->
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
+                    <h3 class="text-amber-800 font-black text-xs uppercase mb-2 underline italic">📅 Calendario Próximo PNI (Próximos 180 días)</h3>
+                    <div id="list-proyeccion" class="text-[11px] space-y-2"></div>
+                </div>
+
+                <!-- 3. Horizonte Futuro: Proyección PNI > 180 días -->
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg shadow-sm">
+                    <h3 class="text-indigo-900 font-black text-xs uppercase mb-2 underline italic">🔮 Proyección PNI a Futuro (&gt; 180 días)</h3>
+                    <div id="list-proyeccion-futura" class="text-[11px] space-y-1.5"></div>
+                </div>
+
+                <!-- Brechas e Historial (1. Horizonte Pasado) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-red-50 border-t-4 border-red-500 p-3.5 rounded-b-xl shadow-sm">
+                        <h3 class="text-red-800 font-black text-[10px] uppercase mb-1.5">🚫 Brechas (No PNI al cumplir edad)</h3>
+                        <ul id="list-brecha" class="text-[10px] text-red-900 list-disc pl-4 font-bold space-y-0.5"></ul>
+                    </div>
+                    <div class="bg-emerald-50 border-t-4 border-emerald-500 p-3.5 rounded-b-xl shadow-sm">
+                        <h3 class="text-emerald-800 font-black text-[10px] uppercase mb-1.5">✅ PNI Ya Administrado (Historial Estimado)</h3>
+                        <div id="list-pasadas" class="text-[9px] text-emerald-800 font-medium space-y-0.5"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="p-6 text-center text-slate-400 text-[10px] font-mono tracking-widest uppercase">
+        Designed for Clinical Excellence &bull; Powered by <span class="text-indigo-500 font-bold">Australis HealthTech</span>
+    </footer>
+
+    <script>
+        /* ============================================================================
+         * SECCIÓN 1: BASE DE DATOS CLÍNICA MINSAL CHILE (1980–2026)
+         * Módulo declarativo puro (sin dependencias DOM) para fácil extracción a RCE.
+         * ============================================================================ */
+
+        /**
+         * Única fuente de verdad para riesgos clínicos y ocupacionales.
+         * Las claves coinciden 1:1 con los valores de `.risk-check` en la UI.
+         */
+        const MAPA_RIESGOS = {
+            cronico: {
+                etiqueta: "Patología crónica (Asma, DM, Renal, Cardiopatía, Hepática)",
+                recomendaciones: [
+                    "<b>Influenza y COVID-19:</b> Criterio de enfermedad crónica prioritaria."
+                ]
+            },
+            inmuno: {
+                etiqueta: "Inmunosupresión / Cáncer / VIH",
+                recomendaciones: [
+                    "<b>Influenza, COVID-19, Mpox y Neumocócica (esquema especial):</b> Criterio de inmunosupresión o tratamiento oncológico."
+                ]
+            },
+            prematuro: {
+                etiqueta: "Prematuro extremo (<1.5 kg / <32 semanas)",
+                recomendaciones: [
+                    "<b>Neumocócica Conjugada:</b> Esquema PNI especial con dosis adicional a los 6 meses."
+                ]
+            },
+            congenita: {
+                etiqueta: "Cardiopatía congénita hemodinámicamente significativa / DBP",
+                recomendaciones: [
+                    "<b>Influenza y COVID-19:</b> Criterio de cardiopatía/neumopatía crónica pediátrica."
+                ]
+            },
+            embarazo: {
+                etiqueta: "Gestante",
+                recomendaciones: [
+                    "<b>Influenza</b> (en cualquier etapa de la gestación), <b>dTpa</b> (desde las 28 semanas para traspaso transplacentario de anticuerpos) y <b>COVID-19 Refuerzo</b>."
+                ]
+            },
+            salud: {
+                etiqueta: "Personal de Salud",
+                recomendaciones: [
+                    "<b>Influenza</b> (obligatoria MINSAL), <b>Hepatitis B</b> (verificar esquema 0-1-6 y títulos anti-HBs), <b>COVID-19 Refuerzo</b> y <b>Mpox</b> (según exposición clínica)."
+                ]
+            },
+            educacion: {
+                etiqueta: "Trabajador Educación / Avícola-Porcino",
+                recomendaciones: [
+                    "<b>Influenza:</b> Grupo objetivo por riesgo de brotes escolares o reordenamiento viral animal-humano."
+                ]
+            },
+            capullo_inmuno: {
+                etiqueta: "Contacto domiciliario de Inmunosuprimido / Cáncer",
+                recomendaciones: [
+                    "<b>Influenza y COVID-19 (Estrategia Capullo):</b> Protección indirecta del familiar inmunocomprometido; verificar inmunidad contra SRP y Varicela en contactos susceptibles."
+                ]
+            },
+            capullo_prema: {
+                etiqueta: "Contacto de Prematuro < 6 meses",
+                recomendaciones: [
+                    "<b>dTpa e Influenza (Estrategia Capullo):</b> Prevenir transmisión de coqueluche e influenza al lactante vulnerable."
+                ]
+            }
+        };
+
+        /**
+         * Base de datos PNI dosis por dosis (1980–2026).
+         * Cada entrada representa una única dosis con su regla de cohorte exacta.
+         */
+        const PNI_DB = [
+            // --- RECIÉN NACIDO (0m) ---
+            { id: "bcg_rn", nombre: "BCG (Tuberculosis)", meses: 0, inicioAnio: 1980, vivo: true, pni: true },
+            { id: "hepb_rn", nombre: "Hepatitis B (Recién Nacido)", meses: 0, inicioAnio: 2005, vivo: false, pni: true },
+
+            // --- 2, 4 Y 6 MESES: HISTÓRICO DPT + POLIO SABIN (1980–2004) ---
+            { id: "dpt_1", nombre: "DPT (1ra dosis)", meses: 2, inicioAnio: 1980, finAnio: 2004, vivo: false, pni: true },
+            { id: "sabin_1", nombre: "Polio Oral Sabin (1ra dosis)", meses: 2, inicioAnio: 1980, finAnio: 2004, vivo: true, pni: true },
+            { id: "dpt_2", nombre: "DPT (2da dosis)", meses: 4, inicioAnio: 1980, finAnio: 2004, vivo: false, pni: true },
+            { id: "sabin_2", nombre: "Polio Oral Sabin (2da dosis)", meses: 4, inicioAnio: 1980, finAnio: 2004, vivo: true, pni: true },
+            { id: "dpt_3", nombre: "DPT (3ra dosis)", meses: 6, inicioAnio: 1980, finAnio: 2004, vivo: false, pni: true },
+            { id: "sabin_3", nombre: "Polio Oral Sabin (3ra dosis)", meses: 6, inicioAnio: 1980, finAnio: 2004, vivo: true, pni: true },
+
+            // --- 2, 4 Y 6 MESES: PENTAVALENTE + POLIO (2005–2017) ---
+            { id: "penta_1", nombre: "Pentavalente (1ra dosis)", meses: 2, inicioAnio: 2005, finAnio: 2017, vivo: false, pni: true },
+            { id: "polio_1", nombre: "Polio (1ra dosis)", meses: 2, inicioAnio: 2005, finAnio: 2017, vivo: true, pni: true },
+            { id: "penta_2", nombre: "Pentavalente (2da dosis)", meses: 4, inicioAnio: 2005, finAnio: 2017, vivo: false, pni: true },
+            { id: "polio_2", nombre: "Polio (2da dosis)", meses: 4, inicioAnio: 2005, finAnio: 2017, vivo: true, pni: true },
+            { id: "penta_3", nombre: "Pentavalente (3ra dosis)", meses: 6, inicioAnio: 2005, finAnio: 2017, vivo: false, pni: true },
+            { id: "polio_3", nombre: "Polio (3ra dosis)", meses: 6, inicioAnio: 2005, finAnio: 2017, vivo: true, pni: true },
+
+            // --- 2, 4, 6 Y 18 MESES: HEXAVALENTE (DESDE 2018) ---
+            { id: "hexa_1", nombre: "Hexavalente (1ra dosis)", meses: 2, inicioAnio: 2018, vivo: false, pni: true },
+            { id: "hexa_2", nombre: "Hexavalente (2da dosis)", meses: 4, inicioAnio: 2018, vivo: false, pni: true },
+            { id: "hexa_3", nombre: "Hexavalente (3ra dosis)", meses: 6, inicioAnio: 2018, vivo: false, pni: true },
+            { id: "hexa_ref", nombre: "Hexavalente (Refuerzo)", meses: 18, inicioAnio: 2018, vivo: false, pni: true },
+
+            // --- NEUMOCÓCICA CONJUGADA (DESDE 2011) ---
+            { id: "neumo_1", nombre: "Neumocócica Conjugada (1ra dosis)", meses: 2, inicioAnio: 2011, vivo: false, pni: true },
+            { id: "neumo_2", nombre: "Neumocócica Conjugada (2da dosis)", meses: 4, inicioAnio: 2011, vivo: false, pni: true },
+            { id: "neumo_prem", nombre: "Neumocócica Conjugada (Dosis Prematuro 6m)", meses: 6, inicioAnio: 2011, soloPrematuro: true, vivo: false, pni: true },
+            { id: "neumo_ref", nombre: "Neumocócica Conjugada (Refuerzo 12m)", meses: 12, inicioAnio: 2011, vivo: false, pni: true },
+
+            // --- MENINGOCÓCICA B (BEXSERO) - INCORPORADA JULIO 2023 ---
+            { id: "menb_1", nombre: "Meningocócica B / Bexsero (1ra dosis)", meses: 2, inicioFecha: "2023-07-01", vivo: false, pni: true, etiquetaInicio: "jul 2023", opcionalSiBrecha: true },
+            { id: "menb_2", nombre: "Meningocócica B / Bexsero (2da dosis)", meses: 4, inicioFecha: "2023-07-01", vivo: false, pni: true, etiquetaInicio: "jul 2023", opcionalSiBrecha: true },
+            { id: "menb_ref", nombre: "Meningocócica B / Bexsero (Refuerzo 18m)", meses: 18, inicioFecha: "2024-11-01", vivo: false, pni: true, etiquetaInicio: "2024 (cohorte jul 2023)", opcionalSiBrecha: true },
+
+            // --- 12 MESES ---
+            { id: "srp_1", nombre: "Tres Vírica / SRP (1ra dosis)", meses: 12, inicioAnio: 1990, vivo: true, pni: true },
+            { id: "menacwy", nombre: "Meningocócica ACWY (12m)", meses: 12, inicioAnio: 2014, vivo: false, pni: true },
+
+            // --- 18 MESES ---
+            { id: "hepa", nombre: "Hepatitis A (18m)", meses: 18, inicioAnio: 2018, vivo: false, pni: true },
+            { id: "varicela_1", nombre: "Varicela (1ra dosis)", meses: 18, inicioAnio: 2020, vivo: true, pni: true },
+            { id: "fa_rapanui", nombre: "Fiebre Amarilla (PNI Rapa Nui)", meses: 18, inicioAnio: 2010, rapanui: true, vivo: true, pni: true },
+
+            // --- 36 MESES (Y TRANSICIÓN DESDE 1° BÁSICO PARA NACIDOS < 2020) ---
+            { id: "srp_2_36m", nombre: "Tres Vírica / SRP (2da dosis - 36m)", meses: 36, inicioAnio: 2023, cohorteNacDesde: 2020, vivo: true, pni: true },
+            { id: "varicela_2", nombre: "Varicela (2da dosis - 36m)", meses: 36, inicioAnio: 2023, vivo: true, pni: true },
+
+            // --- ESCOLARES (1° BÁSICO / 4° BÁSICO / 8° BÁSICO) ---
+            { id: "bcg_ref", nombre: "Refuerzo BCG (1° Básico)", meses: 72, inicioAnio: 1980, finAnio: 2005, vivo: true, pni: true },
+            { id: "srp_2_72m", nombre: "Tres Vírica / SRP (2da dosis - 1° Básico)", meses: 72, inicioAnio: 1992, cohorteNacHasta: 2019, vivo: true, pni: true },
+            { id: "dtpa_1b", nombre: "dTpa (1° Básico)", meses: 72, inicioAnio: 2012, vivo: false, pni: true },
+            { id: "vph_f", nombre: "VPH (4° Básico - Niñas)", meses: 108, inicioAnio: 2014, gen: "femenino", vivo: false, pni: true },
+            { id: "vph_m", nombre: "VPH (4° Básico - Niños)", meses: 108, inicioAnio: 2019, gen: "masculino", vivo: false, pni: true },
+            { id: "dtpa_8b", nombre: "dTpa (8° Básico)", meses: 156, inicioAnio: 2012, vivo: false, pni: true },
+
+            // --- ADULTO MAYOR (65 AÑOS = 780 MESES) ---
+            { id: "neumo_23v", nombre: "Neumocócica Polisacárida 23v (65 años)", meses: 780, inicioAnio: 2007, vivo: false, pni: true }
+        ];
+
+        const MS_POR_DIA = 1000 * 60 * 60 * 24;
+
+        /* ============================================================================
+         * SECCIÓN 2: MOTOR CLÍNICO PURO (evaluarPaciente)
+         * Funciones puras de cálculo temporal exacto y evaluación de reglas MINSAL.
+         * ============================================================================ */
+
+        /** Parsea un string YYYY-MM-DD a Date local a medianoche sin desfase horario. */
+        function parseFechaLocal(isoStr) {
+            const [y, m, d] = isoStr.split("-").map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        /** Normaliza un Date a medianoche local. */
+        function normalizarMedianoche(fecha) {
+            return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+        }
+
+        /** Suma meses exactos evitando desbordamiento de fin de mes (ej. 31 ene + 1m -> 28/29 feb). */
+        function sumarMeses(fecha, meses) {
+            const y = fecha.getFullYear();
+            const m = fecha.getMonth() + meses;
+            const d = fecha.getDate();
+            const target = new Date(y, m, 1);
+            const maxDia = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+            target.setDate(Math.min(d, maxDia));
+            return target;
+        }
+
+        /** Calcula diferencia exacta en días calendario usando UTC para evitar saltos por cambio de hora (DST). */
+        function diffDiasExactos(fechaDesde, fechaHasta) {
+            const utcDesde = Date.UTC(fechaDesde.getFullYear(), fechaDesde.getMonth(), fechaDesde.getDate());
+            const utcHasta = Date.UTC(fechaHasta.getFullYear(), fechaHasta.getMonth(), fechaHasta.getDate());
+            return Math.ceil((utcHasta - utcDesde) / MS_POR_DIA);
+        }
+
+        /** Calcula edad exacta en años, meses, días, días totales y semanas totales. */
+        function getEdadExacta(dob, hoy) {
+            let anios = hoy.getFullYear() - dob.getFullYear();
+            let meses = hoy.getMonth() - dob.getMonth();
+            let dias = hoy.getDate() - dob.getDate();
+
+            if (dias < 0) {
+                meses--;
+                dias += new Date(hoy.getFullYear(), hoy.getMonth(), 0).getDate();
+            }
+            if (meses < 0) {
+                anios--;
+                meses += 12;
+            }
+
+            const totalDias = diffDiasExactos(dob, hoy);
+            const totalSemanas = Math.floor(totalDias / 7);
+            const diasRestoSemana = totalDias % 7;
+
+            return {
+                anios,
+                meses,
+                dias,
+                totalMeses: (anios * 12) + meses,
+                totalDias,
+                totalSemanas,
+                diasRestoSemana
+            };
+        }
+
+        /** Clasifica un hito futuro en las 4 ventanas exactas solicitadas. */
+        function clasificarVentana(diasRestantes) {
+            if (diasRestantes >= 0 && diasRestantes <= 30) return "critico_30";
+            if (diasRestantes >= 31 && diasRestantes <= 60) return "ventana_31_60";
+            if (diasRestantes >= 61 && diasRestantes <= 90) return "ventana_61_90";
+            if (diasRestantes >= 91 && diasRestantes <= 180) return "ventana_91_180";
+            return null;
+        }
+
+        /** Etiqueta legible de edad del hito PNI para proyección a largo plazo. */
+        function formatearEdadHito(meses) {
+            if (meses === 0) return "Recién Nacido";
+            if (meses < 24) return `${meses} meses`;
+            if (meses === 36) return "36 meses (3 años)";
+            if (meses === 72) return "6 años (1° Básico)";
+            if (meses === 108) return "9 años (4° Básico)";
+            if (meses === 156) return "13 años (8° Básico)";
+            if (meses === 780) return "65 años (Adulto Mayor)";
+            return meses % 12 === 0 ? `${meses / 12} años` : `${meses} meses`;
+        }
+
+        /**
+         * Evalúa integralmente a un paciente según estándares PNI MINSAL Chile.
+         * @param {Object} params
+         * @param {string} params.dobStr - Fecha nacimiento YYYY-MM-DD
+         * @param {"todos"|"femenino"|"masculino"} params.genero
+         * @param {string[]} params.riesgos - Lista de claves de MAPA_RIESGOS
+         * @param {boolean} params.esViajero
+         * @param {boolean} params.esRapaNui
+         * @param {Date} [fechaReferencia] - Fecha de evaluación (por defecto hoy)
+         */
+        function evaluarPaciente(params, fechaReferencia = new Date()) {
+            const dob = parseFechaLocal(params.dobStr);
+            const hoy = normalizarMedianoche(fechaReferencia);
+
+            if (dob > hoy) {
+                return { fechaInvalida: true };
+            }
+
+            const edad = getEdadExacta(dob, hoy);
+            const anioNac = dob.getFullYear();
+            const gen = params.genero || "todos";
+            const riesgos = Array.isArray(params.riesgos) ? params.riesgos : [];
+            const hasRisk = (k) => riesgos.includes(k);
+            const isViajero = Boolean(params.esViajero);
+            const isRapaNui = Boolean(params.esRapaNui);
+
+            const campanas = [];
+            const brechas = [];
+            const pasadas = [];
+            const contraindicaciones = [];
+            const precauciones = [];
+            const opcionales = [];
+            const proyecciones = {
+                critico_30: [],
+                ventana_31_60: [],
+                ventana_61_90: [],
+                ventana_91_180: []
+            };
+            const proyeccionFutura = [];
+
+            let alertaVivo30d = false;
+            const vacunasVivasInminentes = []; // Hasta 60 días o viaje (para contraindicación absoluta)
+
+            // 1. EVALUACIÓN DE RIESGOS (Desde MAPA_RIESGOS como única fuente de verdad)
+            riesgos.forEach(riskKey => {
+                const info = MAPA_RIESGOS[riskKey];
+                if (!info) return;
+                info.recomendaciones.forEach(rec => {
+                    campanas.push(`▶ ${rec}`);
+                });
+            });
+
+            // 2. CAMPAÑAS ETARIAS (Escolar Influenza y Adulto Mayor >= 60 años)
+            if (edad.totalMeses >= 6 && edad.totalMeses <= 132) {
+                campanas.push("▶ <b>Influenza Escolar:</b> Grupo objetivo hasta 5° básico (6m a ~11 años).");
+            }
+            if (edad.anios >= 60) {
+                campanas.push("▶ <b>Influenza y COVID-19 (Adulto Mayor):</b> Población objetivo universal ≥ 60 años.");
+            }
+
+            // 3. NIRSEVIMAB (VRS) - LÓGICA UNIFICADA Y DEDUPLICADA
+            const mesActual = hoy.getMonth(); // 0=Ene, 3=Abr, 8=Sep
+            const enCampanaInvierno = (mesActual >= 3 && mesActual <= 8);
+            const esRiesgoVRS = hasRisk("prematuro") || hasRisk("congenita");
+
+            if (edad.totalMeses <= 24) {
+                if (esRiesgoVRS) {
+                    const estadoTemp = enCampanaInvierno
+                        ? "Campaña invierno activa (Abr–Sep)"
+                        : "Aplicar durante campaña de invierno (Abr–Sep)";
+                    campanas.push(`▶ <b>Nirsevimab (VRS) — Esquema Extendido:</b> Cobertura hasta los 24 meses por riesgo (Prematuro extremo / Cardiopatía congénita). <i>(${estadoTemp})</i>.`);
+                } else if (enCampanaInvierno && edad.totalMeses <= 6) {
+                    campanas.push("▶ <b>Nirsevimab (VRS) — Universal:</b> Dosis para lactante ≤ 6 meses durante temporada de invierno (Abr–Sep).");
+                }
+            }
+
+            // 4. ROTAVIRUS (PRIVADA < 240 DÍAS / 8 MESES) Y PRECAUCIÓN CAPULLO INMUNO (SIN DUPLICAR)
+            if (edad.totalDias < 240) {
+                if (edad.totalDias <= 104) {
+                    // <= 14 semanas y 6 días (104 días)
+                    if (hasRisk("inmuno")) {
+                        contraindicaciones.push("⛔ <b>ROTAVIRUS:</b> Contraindicación ABSOLUTA en lactante con inmunosupresión severa (vacuna viva oral).");
+                    } else {
+                        opcionales.push(`• <b>Rotavirus (Rotateq / Rotarix — Privada):</b> Sugerida para iniciar esquema (2 y 4m, o 2, 4 y 6m). Edad actual: ${edad.totalSemanas} sem y ${edad.diasRestoSemana}d (límite 1ra dosis: 14 sem 6d / 104 días). <i>Virus vivo oral.</i>`);
+                    }
+                } else {
+                    // Entre 105 y 239 días (< 8 meses)
+                    contraindicaciones.push(`⛔ <b>ROTAVIRUS (INICIO TARDÍO):</b> Edad actual ${edad.totalSemanas} sem y ${edad.diasRestoSemana}d (${edad.totalDias} días), supera el límite de 14 semanas y 6 días (104 días). Riesgo de invaginación intestinal: <b>NO INICIAR ESQUEMA</b>.`);
+                    if (!hasRisk("inmuno")) {
+                        opcionales.push("• <b>Rotavirus (Rotateq / Rotarix — Privada):</b> Si NO recibió 1ra dosis antes de las 14 sem + 6 días (104d), <b>no debe iniciarse</b> (riesgo invaginación intestinal). Solo puede completar 2da/3ra dosis antes de los 8 meses (240d) si ya inició previamente.");
+                    }
+                }
+
+                if (hasRisk("capullo_inmuno")) {
+                    precauciones.push("⚠️ <b>PRECAUCIÓN ROTAVIRUS (Contacto Inmunosuprimido):</b> Si el lactante recibe (o ya recibió) vacuna Rotavirus, evitar contacto del familiar inmunosuprimido con deposiciones/pañales durante al menos <b>2 semanas</b> por excreción viral digestiva.");
+                }
+            }
+
+            // 5. AUDITORÍA HISTÓRICA Y PROYECCIÓN PNI (3 HORIZONTES TEMPORALES)
+            PNI_DB.forEach(v => {
+                if (v.gen && gen !== "todos" && v.gen !== gen) return;
+                if (v.rapanui && !isRapaNui) return;
+                if (v.soloPrematuro && !hasRisk("prematuro")) return;
+                if (v.cohorteNacDesde && anioNac < v.cohorteNacDesde) return;
+                if (v.cohorteNacHasta && anioNac > v.cohorteNacHasta) return;
+
+                const fechaHito = sumarMeses(dob, v.meses);
+                const anioHito = fechaHito.getFullYear();
+                const diasRestantes = diffDiasExactos(hoy, fechaHito);
+
+                // Vigencia histórica: por fecha exacta (julio 2023) o por año calendario
+                let vigente = true;
+                if (v.inicioFecha) {
+                    vigente = fechaHito >= parseFechaLocal(v.inicioFecha);
+                } else if (v.inicioAnio) {
+                    vigente = anioHito >= v.inicioAnio;
+                }
+                if (vigente && v.finAnio) {
+                    vigente = anioHito <= v.finAnio;
+                }
+
+                const etiquetaGen = (v.gen && gen === "todos")
+                    ? ` <span class="opacity-75">(${v.gen === "femenino" ? "solo niñas" : "solo niños"})</span>`
+                    : "";
+
+                if (diasRestantes >= 0) {
+                    // Dosis futura (solo si está vigente en el PNI para su fecha hito)
+                    if (vigente) {
+                        const ventana = clasificarVentana(diasRestantes);
+                        const fechaFmt = fechaHito.toLocaleDateString("es-CL");
+                        if (ventana) {
+                            const textoDias = diasRestantes === 0 ? "HOY" : `en ${diasRestantes} días`;
+                            proyecciones[ventana].push({
+                                nombre: v.nombre + etiquetaGen,
+                                diasRestantes,
+                                fechaFmt,
+                                textoDias,
+                                vivo: Boolean(v.vivo)
+                            });
+                        } else {
+                            // Horizonte 3: Proyección PNI a Futuro (> 180 días)
+                            proyeccionFutura.push({
+                                id: v.id,
+                                nombre: v.nombre + etiquetaGen,
+                                meses: v.meses,
+                                edadHito: formatearEdadHito(v.meses),
+                                anioHito,
+                                fechaFmt,
+                                vivo: Boolean(v.vivo)
+                            });
+                        }
+                        if (v.vivo && diasRestantes <= 60) {
+                            vacunasVivasInminentes.push(v.nombre);
+                        }
+                        if (v.vivo && diasRestantes <= 30) {
+                            alertaVivo30d = true;
+                        }
+                    }
+                } else {
+                    // Horizonte 1: Dosis pasada (diasRestantes < 0)
+                    if (vigente) {
+                        pasadas.push(`${v.nombre}${etiquetaGen} <span class="text-[8px] opacity-60">(${anioHito})</span>`);
+                    } else if ((v.inicioFecha && fechaHito < parseFechaLocal(v.inicioFecha)) || (v.inicioAnio && anioHito < v.inicioAnio)) {
+                        const refInicio = v.etiquetaInicio || v.inicioAnio;
+                        brechas.push(`${v.nombre}${etiquetaGen} (PNI desde ${refInicio}${v.opcionalSiBrecha ? " — opcional privada" : ""})`);
+                    }
+                }
+            });
+
+            proyeccionFutura.sort((a, b) => a.meses - b.meses || a.nombre.localeCompare(b.nombre));
+
+            // 6. COMPLEMENTARIAS PRIVADAS POR VENTANA DE EDAD Y COHORTE PNI
+            // 6a. Meningocócica ACWY (Menveo / Nimenrix)
+            if (edad.totalMeses >= 2 && edad.totalMeses <= 11) {
+                opcionales.push("• <b>Meningocócica ACWY (Menveo / Nimenrix — Privada):</b> Adelanto de protección temprana contra serogrupos A, C, W, Y antes del PNI (esquema lactante 2 y 4m, o desde los 6m). <i>A los 12 meses recibe la dosis PNI.</i>");
+            } else if ((edad.anios >= 11 && edad.anios <= 18) || (isViajero && edad.totalMeses >= 12)) {
+                opcionales.push("• <b>Meningocócica ACWY (Menveo / Nimenrix — Privada):</b> Refuerzo recomendado en adolescencia (11–18 años, por caída de inmunidad de la dosis de los 12m) y/o viajeros.");
+            }
+
+            // 6b. Meningocócica B (Bexsero) — Solo si fuera de cohorte PNI (nacido antes de mayo 2023) y <= 25 años
+            const fueraCohorteMenB = dob < parseFechaLocal("2023-05-01");
+            if (fueraCohorteMenB && edad.anios <= 25) {
+                opcionales.push("• <b>Meningocócica B (Bexsero — Privada):</b> Fuera de cohorte PNI (nacido antes de mayo 2023). Esquema privado sugerido: 2 dosis separadas por 1–2 meses; intercalar con otras vacunas por reactogenicidad febril.");
+            }
+
+            // 6c. Hepatitis A y Varicela — Catch-up privado por brecha histórica (>= 12 meses)
+            if (edad.totalMeses >= 12) {
+                if (dob < parseFechaLocal("2016-09-01")) {
+                    opcionales.push("• <b>Hepatitis A (Privada — Catch-up):</b> Fuera de cohorte PNI (nacido antes de sept 2016). Sugerida (2 dosis: 0 y 6–12m) si no tuvo la enfermedad ni vacunación previa.");
+                }
+                if (dob < parseFechaLocal("2018-07-01")) {
+                    if (hasRisk("inmuno") || hasRisk("embarazo")) {
+                        opcionales.push("• <b>Varicela (Privada — Catch-up):</b> Fuera de cohorte PNI, pero <b>CONTRAINDICADA</b> actualmente por ser virus vivo atenuado (embarazo / inmunosupresión).");
+                    } else {
+                        opcionales.push("• <b>Varicela (Privada — Catch-up):</b> Fuera de cohorte PNI (nacido antes de jul 2018). Sugerida (2 dosis) si no tuvo la enfermedad. <i>Virus vivo atenuado (bloqueada en embarazo e inmunosupresión).</i>");
+                    }
+                }
+            }
+
+            // 7. LÓGICA VPH (MONODOSIS NONAVALENTE DESDE 2024 + CATCH-UP PRIVADO)
+            let vphMensaje = "";
+            const esPNIVPH =
+                (gen === "femenino" && anioNac >= 2005) ||
+                (gen === "masculino" && anioNac >= 2010);
+
+            if (edad.totalMeses < 108) {
+                vphMensaje = "⏳ <b>Pendiente:</b> Ingresa al PNI escolar en 4° básico (9 años) con esquema vigente desde 2024: <b>monodosis nonavalente (VPH-9)</b> (3 dosis si hay inmunosupresión).";
+            } else {
+                const anioHitoVPH = sumarMeses(dob, 108).getFullYear();
+                const esquemaPrivado = (edad.anios < 15 && !hasRisk("inmuno"))
+                    ? "2 dosis (0 y 6 meses)"
+                    : "3 dosis (0, 2 y 6 meses)";
+
+                if (gen === "todos" && anioNac >= 2005 && anioNac <= 2009) {
+                    vphMensaje = `ℹ️ <b>Seleccione sexo/género:</b> Para nacidos entre 2005 y 2009, PNI aplica solo a sexo femenino (esquema histórico 2 dosis). En sexo masculino está fuera de cohorte PNI: catch-up privado ${esquemaPrivado}.`;
+                    opcionales.push(`• <b>VPH Nonavalente (Privada — Catch-up):</b> Si corresponde a sexo masculino (fuera de cohorte PNI): <b>${esquemaPrivado}</b>.`);
+                } else if (esPNIVPH || (gen === "todos" && anioNac >= 2010)) {
+                    if (anioHitoVPH >= 2024) {
+                        vphMensaje = hasRisk("inmuno")
+                            ? "✅ <b>Cohorte PNI vigente (desde 2024):</b> Esquema PNI estándar es monodosis nonavalente, pero por <b>inmunosupresión</b> requiere esquema especial de <b>3 dosis</b>."
+                            : "✅ <b>Cohorte PNI vigente (desde 2024):</b> Corresponde esquema escolar <b>monodosis nonavalente (VPH-9)</b> en 4° básico. Verificar registro RNI.";
+                    } else {
+                        vphMensaje = "✅ <b>Cohorte PNI histórica (pre-2024):</b> Correspondió esquema escolar de 2 dosis (4° y 5° básico). Verificar registro escolar/RNI.";
+                    }
+                } else {
+                    vphMensaje = `⚠️ <b>Fuera de cohorte PNI:</b> Se sugiere administración particular (catch-up con vacuna nonavalente) por prevención oncológica. Esquema recomendado: <b>${esquemaPrivado}</b>.`;
+                    opcionales.push(`• <b>VPH Nonavalente (Privada — Catch-up):</b> Fuera de cohorte PNI. Esquema privado recomendado: <b>${esquemaPrivado}</b>.`);
+                }
+            }
+
+            // 6d. dTpa Adulto (Refuerzo cada 10 años desde los 18 años)
+            if (edad.anios >= 18) {
+                if (hasRisk("embarazo")) {
+                    opcionales.push("• <b>dTpa (Refuerzo cada 10 años):</b> En gestación actual está cubierta por PNI (desde semana 28); posterior al embarazo mantener refuerzo cada 10 años.");
+                } else {
+                    opcionales.push("• <b>dTpa (Privada — Adulto):</b> Refuerzo contra difteria, tétanos y coqueluche acelular recomendado <b>cada 10 años</b>.");
+                }
+            }
+
+            // 8. PROTOCOLO VIAJERO (ZONA ENDÉMICA FIEBRE AMARILLA / INTERNACIONAL)
+            if (isViajero) {
+                // SRP Viajero
+                if (edad.totalMeses < 6) {
+                    campanas.push("✈️ <b>Viajero &lt; 6 meses:</b> SRP y Fiebre Amarilla no indicadas bajo los 6 meses; extremar medidas de barrera o evaluar postergar viaje.");
+                } else if (edad.totalMeses >= 6 && edad.totalMeses < 12) {
+                    campanas.push("✈️ <b>SRP Viajero (Dosis Cero):</b> Administrar 1 dosis entre 6 y 11 meses previo al viaje (<i>no válida para el esquema PNI</i>; debe recibir igualmente sus dosis de 12m y 36m).");
+                } else if (edad.totalMeses >= 12 && edad.totalMeses < 36) {
+                    campanas.push("✈️ <b>SRP Viajero (Adelanto 2da dosis):</b> Entre 12 y 35 meses, si ya recibió la 1ra dosis de 12m, adelantar la 2da dosis con separación mínima de 4 semanas.");
+                } else {
+                    campanas.push("✈️ <b>SRP Viajero:</b> Verificar esquema completo de 2 dosis de Tres Vírica previo al desplazamiento.");
+                }
+
+                // Fiebre Amarilla
+                if (isRapaNui) {
+                    campanas.push("✈️ <b>Fiebre Amarilla (Residente Rapa Nui):</b> Cubierta por PNI desde 2010 a los 18 meses. Verificar antecedente vacunal.");
+                } else {
+                    campanas.push("✈️ <b>Fiebre Amarilla (Zona Endémica):</b> Requerida ≥ 10 días antes del viaje (edad ≥ 9 meses). Fuera de Rapa Nui se indica como vacuna <b>privada</b>.");
+                    if (!hasRisk("inmuno") && !hasRisk("embarazo")) {
+                        opcionales.push("• <b>Fiebre Amarilla (Privada — Viajero):</b> Vacuna de virus vivo atenuado requerida para zona endémica (no cubierta por PNI continental).");
+                    }
+                }
+
+                if (edad.totalMeses >= 6) {
+                    alertaVivo30d = true;
+                    vacunasVivasInminentes.push("Fiebre Amarilla / SRP (Viaje)");
+                }
+            }
+
+            // 9. CROSS-CHECK CONTRAINDICACIONES ABSOLUTAS POR VIRUS VIVO (<= 60 días o Viaje)
+            if (vacunasVivasInminentes.length > 0) {
+                const listaUnicaVivas = [...new Set(vacunasVivasInminentes)];
+                if (hasRisk("inmuno")) {
+                    contraindicaciones.push(`⛔ <b>INMUNOSUPRESIÓN:</b> Contraindicación ABSOLUTA para vacunas de virus vivo inminentes/viaje: <u>${listaUnicaVivas.join(", ")}</u>. <b>NO ADMINISTRAR</b>.`);
+                }
+                if (hasRisk("embarazo")) {
+                    contraindicaciones.push(`⛔ <b>EMBARAZO (GESTANTE):</b> Contraindicación ABSOLUTA para vacunas de virus vivo inminentes/viaje: <u>${listaUnicaVivas.join(", ")}</u>. <b>NO ADMINISTRAR</b>.`);
+                }
+            }
+
+            return {
+                fechaInvalida: false,
+                edad,
+                contraindicaciones,
+                precauciones,
+                alertaVivo30d,
+                vacunasVivasInminentes: [...new Set(vacunasVivasInminentes)],
+                campanas,
+                opcionales,
+                vphMensaje,
+                proyecciones,
+                proyeccionFutura,
+                brechas,
+                pasadas
+            };
+        }
+
+        /* ============================================================================
+         * SECCIÓN 3: RENDERIZADO UI (Manipulación DOM)
+         * ============================================================================ */
+
+        const VENTANAS_UI = [
+            { key: "critico_30", titulo: "Próximos 30 días (Crítico)", badgeClass: "bg-red-600 text-white" },
+            { key: "ventana_31_60", titulo: "31 a 60 días", badgeClass: "bg-amber-600 text-white" },
+            { key: "ventana_61_90", titulo: "61 a 90 días", badgeClass: "bg-sky-600 text-white" },
+            { key: "ventana_91_180", titulo: "91 a 180 días (6 meses)", badgeClass: "bg-slate-600 text-white" }
+        ];
+
+        function auditar() {
+            const dobVal = document.getElementById("dob").value;
+            if (!dobVal) return;
+
+            const riesgos = Array.from(document.querySelectorAll(".risk-check:checked")).map(c => c.value);
+            const resultado = evaluarPaciente({
+                dobStr: dobVal,
+                genero: document.getElementById("genero").value,
+                riesgos,
+                esViajero: document.getElementById("esViajero").checked,
+                esRapaNui: document.getElementById("esRapaNui").checked
+            });
+
+            const boxError = document.getElementById("box-error-fecha");
+            const boxResultados = document.getElementById("resultados");
+
+            if (resultado.fechaInvalida) {
+                boxError.classList.remove("hidden");
+                boxResultados.classList.add("hidden");
+                document.getElementById("display-edad").innerText = "Fecha de nacimiento inválida";
+                return;
+            }
+
+            boxError.classList.add("hidden");
+            boxResultados.classList.remove("hidden");
+
+            const { edad } = resultado;
+            const textoSemanas = edad.anios < 1 ? ` (${edad.totalSemanas} semanas totales)` : "";
+            document.getElementById("display-edad").innerText =
+                `Edad: ${edad.anios}a, ${edad.meses}m, ${edad.dias}d${textoSemanas}`;
+
+            // Banners de seguridad Poka-Yoke
+            const hayContra = resultado.contraindicaciones.length > 0;
+            document.getElementById("box-contraindicaciones").classList.toggle("hidden", !hayContra);
+            document.getElementById("list-contraindicaciones").innerHTML =
+                resultado.contraindicaciones.map(c => `<div>${c}</div>`).join("");
+
+            const hayPrecauciones = resultado.precauciones.length > 0;
+            document.getElementById("box-precauciones").classList.toggle("hidden", !hayPrecauciones);
+            document.getElementById("list-precauciones").innerHTML =
+                resultado.precauciones.map(p => `<div>${p}</div>`).join("");
+
+            // Regla de 28 días: solo visible si hay virus vivo en <= 30 días Y NO hay contraindicación absoluta
+            document.getElementById("box-alerta-vivo").classList.toggle(
+                "hidden",
+                !resultado.alertaVivo30d || hayContra
+            );
+
+            // Campañas, Opcionales y VPH
+            document.getElementById("list-campana").innerHTML =
+                resultado.campanas.map(c => `<div>${c}</div>`).join("") ||
+                "<div class='opacity-75'>No aplica criterios de campaña adicionales.</div>";
+
+            document.getElementById("list-complementarias").innerHTML =
+                resultado.opcionales.map(o => `<div>${o}</div>`).join("") ||
+                "<span class='opacity-75'>No hay vacunas complementarias prioritarias para su grupo etario.</span>";
+
+            document.getElementById("vph-mensaje").innerHTML = resultado.vphMensaje;
+
+            // Horizonte 2: Proyección por ventanas exactas (0 a 180 días)
+            const bloquesVentana = VENTANAS_UI.map(w => {
+                const items = resultado.proyecciones[w.key];
+                if (!items.length) return "";
+                const filas = items.map(it =>
+                    `<div class="pl-2 flex flex-wrap justify-between gap-1 border-b border-amber-200/60 py-0.5 last:border-b-0">
+                        <span>• <b>${it.nombre}</b>${it.vivo ? ' <span class="text-[9px] text-orange-700 font-bold">(Virus vivo)</span>' : ""}</span>
+                        <span class="font-mono text-[10px] text-amber-900">${it.textoDias} (${it.fechaFmt})</span>
+                    </div>`
+                ).join("");
+                return `
+                    <div class="bg-white/70 rounded-lg p-2 border border-amber-200">
+                        <span class="inline-block text-[9px] font-black uppercase px-2 py-0.5 rounded ${w.badgeClass} mb-1">${w.titulo}</span>
+                        ${filas}
+                    </div>
+                `;
+            }).filter(Boolean).join("");
+
+            document.getElementById("list-proyeccion").innerHTML =
+                bloquesVentana || "<div class='text-amber-900/75'>Sin vacunas PNI programadas en los próximos 180 días.</div>";
+
+            // Horizonte 3: Proyección PNI a Futuro (> 180 días)
+            document.getElementById("list-proyeccion-futura").innerHTML =
+                resultado.proyeccionFutura.map(it =>
+                    `<div class="bg-white/75 rounded-md px-2.5 py-1.5 border border-indigo-200 flex flex-wrap justify-between items-center gap-1">
+                        <span>• <b>${it.nombre}</b>${it.vivo ? ' <span class="text-[9px] text-orange-700 font-bold">(Virus vivo)</span>' : ""}</span>
+                        <span class="font-mono text-[10px] text-indigo-900 font-bold">${it.edadHito} &bull; Año est. ${it.anioHito}</span>
+                    </div>`
+                ).join("") || "<div class='text-indigo-900/75'>Sin hitos PNI futuros pendientes más allá de 180 días.</div>";
+
+            // Brechas e Historial (Horizonte 1: PNI Ya Administrado)
+            document.getElementById("list-brecha").innerHTML =
+                resultado.brechas.map(b => `<li>${b}</li>`).join("") ||
+                "<li class='list-none text-emerald-700 font-medium'>Sin brechas históricas identificadas.</li>";
+
+            document.getElementById("list-pasadas").innerHTML =
+                resultado.pasadas.map(p => `<div>✅ ${p}</div>`).join("") ||
+                "<div class='opacity-75'>Sin registros PNI históricos aplicables.</div>";
+        }
+    </script>
+</body>
+</html>
